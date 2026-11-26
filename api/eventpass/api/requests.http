@@ -1,0 +1,126 @@
+### Client REST (extension VS Code "REST Client" ou IntelliJ HTTP Client)
+@base = http://localhost:3000/api/v1
+@password = EventPass#2026
+
+### 1. Inscription (participant ou organizer uniquement)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "email": "nouveau@example.com", "password": "Motdepasse2026", "name": "Nouveau Compte", "role": "participant" }
+
+### 2. Connexion organisateur -> copier accessToken / refreshToken
+# @name loginOrg
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "organisateur1@eventpass.test", "password": "{{password}}" }
+
+###
+@orgToken = {{loginOrg.response.body.accessToken}}
+@orgRefresh = {{loginOrg.response.body.refreshToken}}
+
+### 3. Rotation du jeton (l'ancien refreshToken devient inutilisable)
+POST {{base}}/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{orgRefresh}}" }
+
+### 4. Déconnexion (révoque la session)
+POST {{base}}/auth/logout
+Content-Type: application/json
+
+{ "refreshToken": "{{orgRefresh}}" }
+
+### 5. Clubs
+GET {{base}}/clubs?limit=10&q=informatique
+Authorization: Bearer {{orgToken}}
+
+###
+# @name club
+POST {{base}}/clubs
+Authorization: Bearer {{orgToken}}
+Content-Type: application/json
+
+{ "name": "Club Photo", "description": "Sorties photo et expositions" }
+
+### 6. Créer un événement (brouillon) puis le publier
+# @name event
+POST {{base}}/events
+Authorization: Bearer {{orgToken}}
+Content-Type: application/json
+
+{ "clubId": "{{club.response.body.club.id}}", "title": "Exposition photo", "location": "Hall B",
+  "startsAt": "2027-03-10T17:00:00Z", "endsAt": "2027-03-10T20:00:00Z", "capacity": 50 }
+
+###
+@eventId = {{event.response.body.event.id}}
+POST {{base}}/events/{{eventId}}/publish
+Authorization: Bearer {{orgToken}}
+
+### 7. Parcourir / filtrer (recherche texte, club, dates, pagination)
+GET {{base}}/events?q=hackathon&from=2026-12-01T00:00:00Z&page=1&limit=20
+Authorization: Bearer {{orgToken}}
+
+### 8. Affecter du personnel d'entrée (compte de rôle staff) et voir le tableau de bord
+POST {{base}}/events/{{eventId}}/staff
+Authorization: Bearer {{orgToken}}
+Content-Type: application/json
+
+{ "email": "staff1@eventpass.test" }
+
+###
+GET {{base}}/events/{{eventId}}/stats
+Authorization: Bearer {{orgToken}}
+
+### 9. Participant : s'inscrire, voir son billet + QR signé, annuler
+# @name loginAlice
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "alice@eventpass.test", "password": "{{password}}" }
+
+###
+@aliceToken = {{loginAlice.response.body.accessToken}}
+# @name ticket
+POST {{base}}/events/{{eventId}}/tickets
+Authorization: Bearer {{aliceToken}}
+
+###
+GET {{base}}/tickets/me
+Authorization: Bearer {{aliceToken}}
+
+###
+POST {{base}}/tickets/{{ticket.response.body.ticket.id}}/cancel
+Authorization: Bearer {{aliceToken}}
+
+### 10. Entrée : le personnel scanne le QR
+# @name loginStaff
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "staff1@eventpass.test", "password": "{{password}}" }
+
+###
+POST {{base}}/checkins
+Authorization: Bearer {{loginStaff.response.body.accessToken}}
+Content-Type: application/json
+
+{ "payload": "{{ticket.response.body.ticket.qr}}" }
+
+### 11. Synchronisation de scans faits hors ligne (idempotent grâce à clientOpId)
+POST {{base}}/events/{{eventId}}/checkins/sync
+Authorization: Bearer {{loginStaff.response.body.accessToken}}
+Content-Type: application/json
+
+{ "scans": [ { "clientOpId": "op-00000001", "payload": "{{ticket.response.body.ticket.qr}}", "scannedAt": "2027-03-10T17:05:00Z" } ] }
+
+### 12. Administration (rôle admin)
+# @name loginAdmin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@eventpass.test", "password": "{{password}}" }
+
+###
+GET {{base}}/admin/users?role=organizer
+Authorization: Bearer {{loginAdmin.response.body.accessToken}}
