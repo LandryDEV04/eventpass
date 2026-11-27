@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+*.log
+api/node_modules/
+api/dist/
+api/.env
+api/.env.*
+!api/.env.example
