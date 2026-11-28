@@ -23,7 +23,7 @@ EventPass permet aux clubs d'organiser des événements, aux participants de s'i
 | API déployée | http://localhost:3000|
 | APK de release (v1.0.0) | https://drive.google.com/file/d/1WfnDcAcYDvWcZsJiUDO3svzN78Atu20P/view?usp=drive_link |
 | Vidéo de démonstration (3 min max) | [lien à compléter] |
-| Tableau de tâches | [lien à compléter] |
+| Tableau de tâches | https://github.com/users/LandryDEV04/projects/2 |
 
 ## Fonctionnalités
 
