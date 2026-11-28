@@ -10,13 +10,13 @@ EventPass permet aux clubs d'organiser des événements, aux participants de s'i
 
 | Membre | Rôle |
 |--------|------|
-| OUEDRAOGO Landry | Gestion du dépôt, relecture des PR, coordination |
-| OUATTARA Fawzia | Responsable API |
-|  BIRBA Casimir | Responsable application mobile |
-|  Sandrine | Responsable produit / UX |
-| BONKOUNGOU Mariatou | Responsable qualité (plan de tests, CI, livrables) |
+| OUEDRAOGO Landry | Gestion du dépôt, relecture des PR, coordination,Matricule:bs0074 |
+| OUATTARA Fawzia | Responsable API Matricule:bs00722 |
+|  BIRBA Casimir | Responsable application mobile Matricule:bs00661 |
+|  Sandrine | Responsable produit / UX Matricule:bs00741|
+| BONKOUNGOU Mariatou | Responsable qualité (plan de tests, CI, livrables) Matricule:bs00663 |
 
-## Liens
+## Liens--"
 
 | Ressource | Lien |
 |-----------|------|
